@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Detektif Bunga: Kasus Brankas Kosong</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;background:#050b14;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:#f5f7fa}
+#st{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;
+background:radial-gradient(ellipse at 80% 0%,#24406b 0,#0f1b2d 55%,#0a1220 100%)}
+#hud{position:absolute;left:0;top:0;right:0;height:72px;display:none;align-items:center;justify-content:space-between;padding:0 36px;background:#0a1220;border-bottom:3px solid #ffb703;z-index:3}
+.dots{display:flex;gap:14px;align-items:center;font-size:22px;font-weight:700}
+.dot{width:46px;height:46px;border-radius:50%;border:3px solid #5b7399;display:grid;place-items:center;color:#9fb3d1}
+.dot.cur{border-color:#ffb703;color:#0f1b2d;background:#ffb703}
+.dot.ok{border-color:#5eead4;background:#5eead4;color:#0f1b2d}
+.sc{font-size:28px;font-weight:700;color:#ffb703}
+#scr{position:absolute;inset:0;padding:100px 60px 40px;opacity:0}
+#scr.in{animation:fd .45s ease forwards}
+@keyframes fd{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:76px;line-height:1.05;color:#ffb703}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:44px;color:#ffb703;margin-bottom:8px}
+p,li{font-size:27px;line-height:1.4}
+.btn{display:inline-block;min-height:68px;padding:14px 38px;font:700 28px "Trebuchet MS",Verdana,sans-serif;border:0;border-radius:16px;background:#ffb703;color:#0f1b2d;cursor:pointer;box-shadow:0 6px 0 #b27f00}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b27f00}
+.btn.alt{background:#1b2b45;color:#f5f7fa;box-shadow:0 6px 0 #0a1220;border:3px solid #5b7399}
+.card{background:#1b2b45;border:3px solid #3a5380;border-radius:18px;padding:22px 28px}
+.note{background:#f0e6c8;color:#1c2432;border-radius:6px;padding:20px 26px;font-size:26px;line-height:1.4;transform:rotate(-.6deg);box-shadow:0 8px 18px #0008}
+.fm{font-family:Georgia,serif;font-size:56px;text-align:center;color:#5eead4;background:#0a1220;border:3px dashed #5eead4;border-radius:16px;padding:14px;margin:16px 0}
+.row{display:flex;gap:30px}
+.col{flex:1;display:flex;flex-direction:column;gap:16px}
+.pick{min-height:78px;padding:12px 20px;border-radius:14px;border:3px solid #5b7399;background:#1b2b45;color:#f5f7fa;font:600 24px "Trebuchet MS",Verdana,sans-serif;text-align:left;cursor:pointer;line-height:1.25}
+.pick.sel{border-color:#ffb703;background:#3a3010}
+.pick.ok{border-color:#5eead4;background:#0f4a45;animation:pop .35s}
+.pick.bad{border-color:#ff6b6b;background:#4a1a22;animation:shk .35s}
+.pick:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#fb{min-height:64px;font-size:26px;font-weight:700;margin-top:14px;line-height:1.3}
+.good{color:#5eead4}.badc{color:#ff8a8a}
+#ov{position:absolute;inset:0;background:#050b14ee;display:none;align-items:center;justify-content:center;z-index:9}
+#ov .box{width:860px;text-align:center;background:#1b2b45;border:4px solid #ffb703;border-radius:24px;padding:40px;animation:pop .4s}
+#ov .box.f{border-color:#ff6b6b}
+.in2{width:380px;height:80px;font:700 40px "Trebuchet MS",Verdana,sans-serif;text-align:center;border-radius:14px;border:4px solid #ffb703;background:#0a1220;color:#fff;user-select:text}
+.big{font-family:Georgia,serif;font-size:190px;color:#ffb703;line-height:1}
+.star{font-size:80px;color:#5b7399}.star.on{color:#ffb703}
+.sky{position:absolute;left:0;bottom:0;width:100%;height:300px;opacity:.9}
+.moon{position:absolute;right:120px;top:50px;width:120px;height:120px;border-radius:50%;background:#f5f7fa;box-shadow:0 0 70px #f5f7fa88}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}#scr{opacity:1}}
+</style>
+</head>
+<body>
+<div id="st"><div id="hud"></div><div id="scr"></div><div id="ov"></div></div>
+<script>
+var st=document.getElementById('st'),scr=document.getElementById('scr'),hudE=document.getElementById('hud'),ov=document.getElementById('ov');
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);st.style.transform='scale('+s+')';st.style.left=(innerWidth-1280*s)/2+'px';st.style.top=(innerHeight-720*s)/2+'px'}
+addEventListener('resize',fit);fit();
+
+var S={m:[0,0,0]},AC=null;
+function tot(){return S.m[0]+S.m[1]+S.m[2]}
+function snd(ok){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var n=ok?[660,880]:[220,160];n.forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'square';o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+i*.13);o.stop(AC.currentTime+i*.13+.12)})}catch(e){}}
+function rp(n){return 'Rp'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function go(fn){ov.style.display='none';scr.classList.remove('in');void scr.offsetWidth;fn();scr.classList.add('in')}
+function hud(n,live){if(!n){hudE.style.display='none';return}hudE.style.display='flex';var h='<div class="dots">Misi ';for(var i=1;i<=3;i++)h+='<div class="dot '+(i<n?'ok':i==n?'cur':'')+'">'+(i<n?'✓':i)+'</div>';hudE.innerHTML=h+'</div><div class="sc">Skor: '+(tot()+(live||0))+'</div>'}
+function over(t,x,ok,b,fn){ov.style.display='flex';ov.innerHTML='<div class="box '+(ok?'':'f')+'"><h2 style="color:'+(ok?'#5eead4':'#ff8a8a')+'">'+t+'</h2><p style="margin-bottom:26px">'+x+'</p><button class="btn" id="ovb">'+b+'</button></div>';document.getElementById('ovb').onclick=fn}
+var MAG='<svg width="90" height="90" viewBox="0 0 90 90"><circle cx="36" cy="36" r="26" fill="#0a1220" stroke="#ffb703" stroke-width="8"/><path d="M56 56 82 82" stroke="#ffb703" stroke-width="12" stroke-linecap="round"/></svg>';
+
+/* ===== 1. PEMBUKA ===== */
+function home(){hud(0);S.m=[0,0,0];
+var b='';for(var i=0;i<22;i++){var h=70+(i*53%150),x=i*60;b+='<rect x="'+x+'" y="'+(300-h)+'" width="54" height="'+h+'" fill="#0a1220"/>';if(i%2==0)b+='<rect x="'+(x+12)+'" y="'+(300-h+18)+'" width="10" height="14" fill="#ffb703"/>'}
+scr.innerHTML='<div class="moon"></div><svg class="sky" viewBox="0 0 1280 300" preserveAspectRatio="none">'+b+'</svg><div style="position:relative;padding-top:60px;width:820px"><div style="margin-bottom:10px">'+MAG+'</div><h1>Detektif Bunga</h1><h2 style="font-size:38px;color:#5eead4">Kasus Brankas Kosong</h2><p style="margin:18px 0 34px">Brankas Koperasi Melati dibobol! Hanya detektif yang paham bunga tunggal yang bisa memecahkan kasus ini.</p><button class="btn" onclick="go(how)">Mulai Penyelidikan</button></div>'}
+
+/* ===== 2. INSTRUKSI ===== */
+function how(){hud(0);
+scr.innerHTML='<h2 style="margin-top:-30px">Cara Bermain</h2><div class="row"><div class="col"><div class="card"><p>1. Selesaikan <b>3 misi</b> berurutan.<br>2. Ketuk atau klik jawaban untuk memilih.<br>3. Jawaban benar memberi <b>poin</b>, jawaban salah mengurangi peluang.<br>4. Misi <b>gagal</b> jika terlalu banyak salah, ulangi sampai berhasil.<br>5. Skor maksimal: <b>100</b>.</p></div></div><div class="col"><div class="card"><p>Rumus bunga tunggal:</p><div class="fm">I = M × i × t</div><p style="font-size:23px">I = bunga, M = modal, i = suku bunga, t = waktu. Satuan i dan t harus sama!</p></div></div></div><div style="margin-top:26px;text-align:center"><button class="btn alt" onclick="go(home)">Kembali</button> &nbsp; <button class="btn" onclick="go(m1)">Ke Misi 1</button></div>'}
+
+/* ===== 3. MISI 1: MENJODOHKAN ===== */
+var P=[['Modal (M)','Uang pokok yang dipinjam atau ditabung'],['Suku bunga (i)','Persentase bunga per satuan waktu, misal 6% per tahun'],['Waktu (t)','Lama pinjaman, satuannya harus sama dengan suku bunga'],['Bunga tunggal (I)','Bunga yang dihitung hanya dari modal awal: M × i × t']];
+var a1;
+function sc1(){return Math.max(0,a1.d*7-a1.w*2)}
+function m1(){a1={s:null,d:0,w:0,o:[1,3,0,2]};hud(1,0);
+var L='',R='';P.forEach(function(p,i){L+='<button class="pick" id="l'+i+'" onclick="s1(' +i+ ')"><b>'+p[0]+'</b></button>'});
+a1.o.forEach(function(i){R+='<button class="pick" id="r'+i+'" onclick="c1('+i+')">'+P[i][1]+'</button>'});
+scr.innerHTML='<h2 style="margin-top:-30px">Misi 1: Kenali Istilah Petunjuk</h2><div class="note" style="margin-bottom:18px">Buku catatan Inspektur Rina penuh istilah keuangan. Jodohkan setiap istilah dengan artinya. 4 kesalahan = misi gagal.</div><div class="row"><div class="col">'+L+'</div><div class="col">'+R+'</div></div><div id="fb"></div>'}
+function s1(i){var e=document.getElementById('l'+i);if(e.disabled)return;P.forEach(function(p,k){document.getElementById('l'+k).classList.remove('sel')});e.classList.add('sel');a1.s=i;document.getElementById('fb').innerHTML=''}
+function c1(i){var fb=document.getElementById('fb'),r=document.getElementById('r'+i);if(r.disabled)return;
+if(a1.s===null){fb.innerHTML='<span class="badc">Pilih istilah di kolom kiri dulu.</span>';return}
+var l=document.getElementById('l'+a1.s);
+if(a1.s===i){snd(1);a1.d++;l.className='pick ok';r.className='pick ok';l.disabled=r.disabled=true;a1.s=null;fb.innerHTML='<span class="good">Tepat! +7 poin</span>';hud(1,sc1());
+if(a1.d==4){S.m[0]=sc1();hud(2,0);setTimeout(function(){over('Petunjuk terkumpul!','Kamu menguasai istilahnya dan mendapat '+S.m[0]+' poin. Saatnya menghitung bunga!',1,'Lanjut ke Misi 2',function(){go(m2)})},700)}}
+else{snd(0);a1.w++;r.classList.add('bad');setTimeout(function(){r.classList.remove('bad')},400);fb.innerHTML='<span class="badc">Belum cocok. −2 poin. Coba pikirkan lagi artinya.</span>';hud(1,sc1());
+if(a1.w>=4)setTimeout(function(){over('Misi gagal','Terlalu banyak salah. Pelajari lagi istilahnya lalu ulangi.',0,'Ulangi Misi 1',function(){go(m1)})},600)}}
+
+/* ===== 4. MISI 2: HITUNG BUNGA ===== */
+var Q=[
+{t:'Pak Budi meminjam <b>Rp2.000.000</b> di koperasi dengan bunga <b>12% per tahun</b> selama <b>3 tahun</b>. Berapa bunganya?',o:[240000,720000,7200000,72000],a:720000,e:'I = 2.000.000 × 0,12 × 3 = 720.000'},
+{t:'Lia menabung <b>Rp5.000.000</b> dengan bunga <b>6% per tahun</b> selama <b>8 bulan</b>. Berapa bunga yang ia terima?',o:[2400000,300000,200000,20000],a:200000,e:'t = 8/12 tahun. I = 5.000.000 × 0,06 × 8/12 = 200.000'},
+{t:'Koperasi meminjamkan <b>Rp1.500.000</b> dengan bunga <b>2% per bulan</b> selama <b>6 bulan</b>. Berapa bunganya?',o:[30000,1800000,180000,360000],a:180000,e:'Suku bunga dan waktu sama-sama bulan. I = 1.500.000 × 0,02 × 6 = 180.000'},
+{t:'Pinjaman <b>Rp3.000.000</b> berbunga <b>10% per tahun</b> selama <b>1 tahun 6 bulan</b>. Berapa bunganya?',o:[300000,45000,450000,4500000],a:450000,e:'t = 1,5 tahun. I = 3.000.000 × 0,10 × 1,5 = 450.000'}];
+var a2;
+function m2(){a2={q:0,r:0};hud(2,0);q2()}
+function q2(){var q=Q[a2.q],o='';q.o.forEach(function(v,i){o+='<button class="pick" style="font-size:30px;text-align:center" onclick="p2('+i+')">'+rp(v)+'</button>'});
+hud(2,a2.r*10);
+scr.innerHTML='<h2 style="margin-top:-30px">Misi 2: Hitung Bunga Pinjaman ('+(a2.q+1)+'/4)</h2><div class="note" style="margin-bottom:12px">'+q.t+'</div><div class="fm" style="font-size:44px;margin:10px 0">I = M × i × t</div><div class="row"><div class="col" style="flex-direction:row;flex-wrap:wrap"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%">'+o+'</div></div></div><div id="fb"></div>'}
+function p2(i){var q=Q[a2.q],bs=document.querySelectorAll('.pick'),fb=document.getElementById('fb'),ok=q.o[i]===a2.a||q.o[i]===q.a;
+bs.forEach(function(b,k){b.disabled=true;if(q.o[k]===q.a)b.classList.add('ok')});
+if(ok){snd(1);a2.r++;fb.innerHTML='<span class="good">Benar! +10 poin. '+q.e+'</span>'}
+else{snd(0);bs[i].classList.add('bad');fb.innerHTML='<span class="badc">Kurang tepat. Pembahasan: '+q.e+'</span>'}
+hud(2,a2.r*10);
+var last=a2.q==3;fb.innerHTML+='<br><button class="btn" style="margin-top:8px" id="nx">'+(last?'Selesai':'Soal berikutnya')+'</button>';
+document.getElementById('nx').onclick=function(){if(!last){a2.q++;q2();return}
+if(a2.r>=3){S.m[1]=a2.r*10;hud(3,0);over('Tersangka menyempit!','Benar '+a2.r+' dari 4. Kamu mendapat '+S.m[1]+' poin.',1,'Lanjut ke Misi 3',function(){go(m3)})}
+else over('Misi gagal','Hanya benar '+a2.r+' dari 4. Butuh minimal 3. Ingat ubah waktu ke satuan yang sama dengan suku bunga.',0,'Ulangi Misi 2',function(){go(m2)})}}
+
+/* ===== 5. MISI 3: KUNCI BRANKAS ===== */
+var a3;
+function m3(){S.m[2]=0;a3={step:1,tr:0};hud(3,0);s3()}
+function s3(){
+if(a3.step==1){scr.innerHTML='<h2 style="margin-top:-30px">Misi 3: Buka Brankas</h2><div class="note">Catatan koperasi: <b>Modal Rp4.000.000</b>, bunga <b>9% per tahun</b>, lama pinjaman <b>15 bulan</b>.<br>Kode brankas = <b>besar bunga tunggal</b> (angka saja, tanpa titik).</div><div class="fm" style="font-size:46px">I = M × i × t</div><div style="text-align:center"><input id="in" class="in2" inputmode="numeric" autocomplete="off" placeholder="Kode bunga"> &nbsp; <button class="btn" onclick="k3()">Masukkan Kode</button></div><div id="fb" style="text-align:center"></div>'}
+else{var N=[['Pak Rudi',4540000],['Bu Sari',4450000],['Pak Tono',4360000]],o='';N.forEach(function(n,i){o+='<button class="pick" style="font-size:28px;text-align:center" onclick="r3('+i+')"><b>'+n[0]+'</b><br>Total dikembalikan: '+rp(n[1])+'</button>'});
+scr.innerHTML='<h2 style="margin-top:-30px">Misi 3: Temukan Catatan yang Jujur</h2><div class="note" style="margin-bottom:14px">Brankas terbuka! Ada 3 catatan total uang yang harus dikembalikan peminjam (modal + bunga). Hanya satu yang benar, dan pemiliknya saksi kunci.</div><div class="row"><div class="col" style="flex-direction:row;gap:20px">'+o+'</div></div><div id="fb"></div>'}}
+function pts3(){return [16,8,4][Math.min(a3.tr,2)]}
+function fail3(){over('Misi gagal','Kesempatan habis. Ingat 15 bulan = 15/12 tahun. Coba lagi!',0,'Ulangi Misi 3',function(){go(m3)})}
+function k3(){var v=parseInt(document.getElementById('in').value.replace(/\D/g,''),10),fb=document.getElementById('fb');
+if(isNaN(v)){fb.innerHTML='<span class="badc">Isi kode dulu.</span>';return}
+if(v===450000){snd(1);S.m[2]+=pts3();hud(3,0);a3.step=2;a3.tr=0;fb.innerHTML='<span class="good">Klik! Brankas terbuka. I = 4.000.000 × 0,09 × 15/12 = 450.000</span>';setTimeout(function(){go(s3)},1700)}
+else{snd(0);a3.tr++;if(a3.tr>=3){fail3();return}
+fb.innerHTML='<span class="badc">Kode salah. '+(a3.tr==1?'Petunjuk: ubah 15 bulan menjadi tahun, t = 15/12 = 1,25.':'Hitung: 4.000.000 × 0,09 × 1,25.')+' Sisa '+(3-a3.tr)+' kesempatan.</span>'}}
+function r3(i){var bs=document.querySelectorAll('.pick'),fb=document.getElementById('fb');
+if(i==1){snd(1);S.m[2]+=pts3();hud(3,0);bs.forEach(function(b){b.disabled=true});bs[1].classList.add('ok');
+setTimeout(function(){over('Kasus terpecahkan!','Total benar = 4.000.000 + 450.000 = Rp4.450.000. Catatan Bu Sari jujur. Pak Rudi menggelembungkan bunga dengan menghitung 18 bulan, itulah pelakunya!',1,'Lihat Hasil Akhir',function(){go(res)})},900)}
+else{snd(0);a3.tr++;bs[i].classList.add('bad');bs[i].disabled=true;if(a3.tr>=2){S.m[2]=Math.max(0,S.m[2]-0);fail3();return}
+fb.innerHTML='<span class="badc">Bukan yang benar. Total = modal + bunga = 4.000.000 + 450.000. Coba lagi.</span>'}}
+
+/* ===== 6. HASIL AKHIR ===== */
+function rank(){var t=tot();return t>=85?['Detektif Utama',3]:t>=60?['Detektif Handal',2]:['Detektif Magang',1]}
+function res(){hud(0);var r=rank(),s='';for(var i=1;i<=3;i++)s+='<span class="star '+(i<=r[1]?'on':'')+'">★</span>';
+scr.innerHTML='<h2 style="margin-top:-60px;text-align:center">Hasil Akhir: Kasus Selesai!</h2><div style="text-align:center">'+s+'<p style="font-size:34px;font-weight:700;color:#5eead4;margin:4px 0 14px">'+r[0]+'</p></div><div class="row"><div class="col"><div class="card"><p>Misi 1: Kenali istilah<br><b style="color:#ffb703">'+S.m[0]+' / 28</b></p></div></div><div class="col"><div class="card"><p>Misi 2: Hitung bunga<br><b style="color:#ffb703">'+S.m[1]+' / 40</b></p></div></div><div class="col"><div class="card"><p>Misi 3: Buka brankas<br><b style="color:#ffb703">'+S.m[2]+' / 32</b></p></div></div></div><div class="card" style="margin-top:18px"><p>Ingat: <b>I = M × i × t</b>. Samakan satuan waktu dengan suku bunga sebelum menghitung.</p></div><div style="text-align:center;margin-top:22px"><button class="btn" onclick="go(fin)">Lihat Skor Akhir</button></div>'}
+
+/* ===== 7. SKOR AKHIR ===== */
+function fin(){hud(0);
+scr.innerHTML='<div style="text-align:center;padding-top:30px"><h2>Skor Akhir</h2><div class="big">'+tot()+'</div><p style="font-size:32px;margin:6px 0 34px">dari 100 poin</p><button class="btn" onclick="go(home)">Main Lagi</button></div>'}
+
+go(home);
+</script>
+</body>
+</html>
